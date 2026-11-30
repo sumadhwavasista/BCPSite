@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TableTracker Prototype</title>
+<style>
+:root{--bg:#0A1F44;--card:#06142E;--cyan:#00D4FF;--text:#FFFFFF;--muted:#8FA3BF;--line:#1B3563;--warn:#FFC857;--hot:#FF5A5F;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1F44;--card:#06142E;--cyan:#00D4FF;--text:#FFFFFF;--muted:#8FA3BF}}
+:root[data-theme="dark"]{--bg:#0A1F44;--card:#06142E;--cyan:#00D4FF;--text:#FFFFFF;--muted:#8FA3BF}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#030B1C;color:var(--text);font-family:Inter,Poppins,system-ui,sans-serif;display:flex;justify-content:center;min-height:100vh}
+.phone{width:100%;max-width:390px;min-height:100vh;background:var(--bg);padding:20px 18px 32px}
+h1,h2,h3{font-family:Montserrat,Inter,system-ui,sans-serif;margin:0}
+.screen{display:none}.screen.on{display:block}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.back{background:none;border:0;color:var(--cyan);font-size:22px;cursor:pointer;padding:4px 8px 4px 0}
+.logo{display:flex;align-items:center;gap:10px}
+.brand{font-family:Montserrat,Inter,sans-serif;font-weight:800;font-size:22px}
+.tag{color:var(--muted);font-size:12px;margin:2px 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px}
+.stat{flex:1;text-align:center}.stat b{display:block;font-size:20px;color:var(--cyan)}.stat span{font-size:11px;color:var(--muted)}
+.badges{display:flex;gap:14px;margin-bottom:16px}
+.badge{flex:1;text-align:center;font-size:12px}
+.badge i{display:flex;width:58px;height:58px;margin:0 auto 6px;border:2px solid var(--cyan);border-radius:50%;align-items:center;justify-content:center;font-style:normal;font-size:24px}
+.btn{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--cyan);color:#06142E;border:0;border-radius:14px;padding:16px;font-weight:700;font-size:16px;margin-bottom:10px;cursor:pointer;font-family:inherit}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--cyan)}
+.pill{background:#06142E;color:var(--cyan);border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700}
+.btn.ghost .pill{border:1px solid var(--cyan)}
+.opt{flex:1;text-align:center;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:16px;padding:20px 8px;font-family:inherit;font-size:14px}
+.opt:hover,.opt.sel{border-color:var(--cyan)}
+.opt span{display:block;font-size:30px;margin-bottom:6px}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:16px;text-align:center;color:var(--muted);font-size:13px;margin:14px 0}
+.thumb{height:90px;border-radius:10px;background:linear-gradient(135deg,#12305f,#1b4b8a);margin-bottom:10px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--cyan);transition:width .2s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tile b{display:block;font-size:20px;color:var(--cyan);margin-top:4px}.tile span{font-size:12px;color:var(--muted)}
+.heat{display:flex;justify-content:center;margin:6px 0}
+.sub{color:var(--muted);font-size:12px;margin:0 0 10px}
+.drill{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.drill:last-child{border:0}.drill small{color:var(--cyan)}
+.lock{opacity:.9}
+.price{font-size:34px;color:var(--cyan);font-weight:800;font-family:Montserrat,Inter,sans-serif}
+ul.ck{list-style:none;padding:0;margin:14px 0}
+ul.ck li{padding:8px 0;font-size:14px}ul.ck li:before{content:"\2713\00a0\00a0";color:var(--cyan);font-weight:700}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--cyan);color:#06142E;padding:10px 16px;border-radius:12px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<section class="screen on" id="home">
+  <div class="logo">
+    <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="15" fill="#06142E" stroke="#00D4FF" stroke-width="3"/><rect x="31" y="31" width="6" height="14" rx="3" transform="rotate(-45 34 38)" fill="#00D4FF"/><circle cx="21" cy="21" r="7" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M21 8v6M21 28v6M8 21h6M28 21h6" stroke="#00D4FF" stroke-width="2"/><circle cx="21" cy="21" r="1.8" fill="#fff"/></svg>
+    <div class="brand">TableTracker</div>
+  </div>
+  <p class="tag">Track Your Game. Master Your Performance.</p>
+  <div class="card">
+    <h3 style="font-size:15px;margin-bottom:12px">Last match: won 3–1</h3>
+    <div class="row">
+      <div class="stat"><b>42 mph</b><span>Avg hit speed</span></div>
+      <div class="stat"><b>68%</b><span>Spin</span></div>
+      <div class="stat"><b>81%</b><span>Serve accuracy</span></div>
+    </div>
+  </div>
+  <div class="badges">
+    <div class="badge"><i>⚡</i>Fastest Serve</div>
+    <div class="badge"><i>🌀</i>Highest Spin Rate</div>
+  </div>
+  <button class="btn" data-go="upload">Upload Video <span>›</span></button>
+  <button class="btn" data-go="stats">Heat Map &amp; Stats <span>›</span></button>
+  <button class="btn ghost" data-go="coach">AI Coaching &amp; Drills <span class="pill">PREMIUM</span></button>
+</section>
+
+<section class="screen" id="upload">
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><h2 style="font-size:20px">Upload Video</h2></div>
+  <div class="row">
+    <button class="opt" id="rec"><span>🎥</span>Record new rally</button>
+    <button class="opt" id="up"><span>⬆️</span>Upload existing clip</button>
+  </div>
+  <div class="drop" id="drop">
+    <div class="thumb">🏓</div>
+    <div id="status">Choose an option above to add a rally clip</div>
+    <div class="bar" style="margin-top:10px"><div id="prog"></div></div>
+  </div>
+  <button class="btn" id="analyze">Analyze Video <span>›</span></button>
+</section>
+
+<section class="screen" id="stats">
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><h2 style="font-size:20px">Heat Map &amp; Stats</h2></div>
+  <div class="card">
+    <p class="sub">Paddle contact heat map</p>
+    <div class="heat">
+      <svg width="220" height="240" viewBox="0 0 220 240" role="img" aria-label="Paddle heat map showing most contacts near the center">
+        <defs><filter id="b"><feGaussianBlur stdDeviation="9"/></filter><clipPath id="c"><circle cx="110" cy="100" r="92"/></clipPath></defs>
+        <rect x="98" y="188" width="24" height="46" rx="10" fill="#6b4a2f"/>
+        <circle cx="110" cy="100" r="96" fill="#8a1f2b"/>
+        <circle cx="110" cy="100" r="92" fill="#0f2a55"/>
+        <g clip-path="url(#c)" filter="url(#b)">
+          <circle cx="112" cy="96" r="42" fill="#FF5A5F" opacity=".85"/>
+          <circle cx="108" cy="104" r="26" fill="#FFC857"/>
+          <circle cx="70" cy="132" r="24" fill="#00D4FF" opacity=".7"/>
+          <circle cx="150" cy="62" r="20" fill="#00D4FF" opacity=".6"/>
+        </g>
+        <circle cx="110" cy="100" r="92" fill="none" stroke="#00D4FF" stroke-width="2"/>
+      </svg>
+    </div>
+    <p class="sub" style="text-align:center;margin:0">Most contacts land near the sweet spot</p>
+  </div>
+  <div class="grid">
+    <div class="tile"><span>Hit speed</span><b>45 mph</b></div>
+    <div class="tile"><span>Spin</span><b>72%</b></div>
+    <div class="tile"><span>Spin type</span><b>Topspin</b></div>
+    <div class="tile"><span>Shot placement</span><b>60% crosscourt</b></div>
+  </div>
+  <div class="card">
+    <p class="sub">Where your shots landed</p>
+    <svg viewBox="0 0 300 150" width="100%" role="img" aria-label="Table diagram with shot landing dots">
+      <rect x="5" y="5" width="290" height="140" rx="6" fill="#0f3b7a" stroke="#fff" stroke-width="2"/>
+      <line x1="150" y1="5" x2="150" y2="145" stroke="#fff" stroke-width="3"/>
+      <line x1="5" y1="75" x2="295" y2="75" stroke="#ffffff55"/>
+      <g fill="#00D4FF"><circle cx="205" cy="30" r="5"/><circle cx="240" cy="45" r="5"/><circle cx="220" cy="110" r="5"/><circle cx="262" cy="120" r="5"/><circle cx="195" cy="85" r="5"/><circle cx="250" cy="25" r="5"/></g>
+      <g fill="#FFC857"><circle cx="270" cy="60" r="5"/><circle cx="185" cy="125" r="5"/></g>
+    </svg>
+  </div>
+  <button class="btn" data-go="coach"><span>🔒 Get AI Coaching</span><span>›</span></button>
+</section>
+
+<section class="screen" id="coach">
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><h2 style="font-size:20px">AI Coaching</h2><span class="pill" style="margin-left:auto;border:1px solid var(--cyan)">PREMIUM</span></div>
+  <div class="card">
+    <p class="sub">AI tip from your last rally</p>
+    <div style="font-size:14px;line-height:1.5">Your contact point drifts toward the paddle edge on backhand loops. Try meeting the ball earlier, in front of your body.</div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:15px;margin-bottom:6px">Recommended drills</h3>
+    <div class="drill">Backhand loop consistency <small>10 min</small></div>
+    <div class="drill">Serve placement targets <small>15 min</small></div>
+    <div class="drill">Shadow strokes <small>5 min</small></div>
+  </div>
+  <div class="card">
+    <p class="sub">Goal progress: 70% of backhand contacts in the sweet spot</p>
+    <div class="bar"><div style="width:58%"></div></div>
+  </div>
+  <button class="btn" id="share">Share with coach <span>›</span></button>
+  <button class="btn ghost" data-go="pay">View Premium plan <span>›</span></button>
+</section>
+
+<section class="screen" id="pay">
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><h2 style="font-size:20px">Unlock Premium</h2></div>
+  <div class="card" style="text-align:center">
+    <div class="price">$7.99<span style="font-size:14px;color:var(--muted)">/month</span></div>
+    <ul class="ck" style="text-align:left">
+      <li>AI video analysis</li><li>Custom drill recommendations</li><li>Goal tracking</li><li>Coach data sharing</li>
+    </ul>
+    <button class="btn" id="trial" style="justify-content:center">Start 14-day free trial</button>
+    <p class="sub" style="margin:0">Free plan keeps match logging and manual stats</p>
+  </div>
+</section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var screens=document.querySelectorAll('.screen');
+  function show(id){
+    for(var i=0;i<screens.length;i++){screens[i].classList.toggle('on',screens[i].id===id);}
+    window.scrollTo(0,0);
+    try{if(location.hash!=='#'+id){history.replaceState(null,'','#'+id);}}catch(e){}
+  }
+  function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('on');setTimeout(function(){el.classList.remove('on');},1800);}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-go]');
+    if(b){show(b.getAttribute('data-go'));}
+  });
+  var status=document.getElementById('status'),prog=document.getElementById('prog'),timer=null,ready=false;
+  function pick(label){
+    ready=true;status.textContent=label+' selected. Tap Analyze Video.';prog.style.width='0%';
+  }
+  document.getElementById('rec').onclick=function(){pick('New rally recording');};
+  document.getElementById('up').onclick=function(){pick('Clip rally_03.mp4');};
+  document.getElementById('analyze').onclick=function(){
+    if(!ready){pick('Sample clip rally_03.mp4');}
+    var p=0;clearInterval(timer);
+    timer=setInterval(function(){
+      p+=9;if(p>100)p=100;
+      prog.style.width=p+'%';status.textContent='Analyzing… '+p+'%';
+      if(p>=100){clearInterval(timer);setTimeout(function(){show('stats');},400);}
+    },180);
+  };
+  document.getElementById('share').onclick=function(){toast('Shared with your coach');};
+  document.getElementById('trial').onclick=function(){toast('Trial started. Welcome to Premium!');setTimeout(function(){show('coach');},900);};
+  var h=(location.hash||'').slice(1);
+  if(h&&document.getElementById(h)&&document.getElementById(h).classList.contains('screen')){show(h);}
+  window.addEventListener('hashchange',function(){var x=location.hash.slice(1);if(document.getElementById(x)&&document.getElementById(x).classList.contains('screen')){show(x);}});
+})();
+</script>
+</body>
+</html>
